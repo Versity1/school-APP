@@ -1,0 +1,112 @@
+{% load ui %}
+{% with ns=request.resolver_match.namespace url_name=request.resolver_match.url_name %}
+<aside class="sh-sidebar offcanvas-lg offcanvas-start" id="shSidebar" tabindex="-1" aria-label="Primary navigation">
+  <div class="sh-sidebar-inner d-flex flex-column h-100">
+    <!-- Brand -->
+    <div class="sh-brand d-flex align-items-center justify-content-between">
+      <a href="{% url 'core:home' %}" class="d-flex align-items-center gap-2 text-decoration-none text-white">
+        <span class="sh-brand-mark">
+          <i class="bi bi-mortarboard-fill"></i>
+        </span>
+        <div>
+          <div class="fw-bold lh-sm">{{ SCHOOL_NAME }}</div>
+          <small class="text-white-50" style="font-size: 0.7rem;">School Portal</small>
+        </div>
+      </a>
+      <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#shSidebar" aria-label="Close navigation"></button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sh-nav flex-grow-1 overflow-y-auto px-3 py-2">
+      <div class="sh-nav-section">Main</div>
+      <ul class="nav flex-column gap-1 mb-3">
+        <li class="nav-item">
+          <a href="{% url 'core:dashboard' %}"
+             class="sh-nav-link {% if ns == 'core' and url_name == 'dashboard' %}active{% endif %}">
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sh-nav-section">Admissions</div>
+      <ul class="nav flex-column gap-1 mb-3">
+        <li class="nav-item">
+          <a href="{% url 'admissions:overview' %}"
+             class="sh-nav-link {% if ns == 'admissions' and url_name == 'overview' %}active{% endif %}">
+            <i class="bi bi-person-lines-fill"></i>
+            <span>Overview</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="{% url 'admissions:apply' %}"
+             class="sh-nav-link {% if ns == 'admissions' and url_name == 'apply' %}active{% endif %}">
+            <i class="bi bi-file-earmark-plus-fill"></i>
+            <span>Online Form</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sh-nav-section">Coming soon</div>
+      <ul class="nav flex-column gap-1 mb-3">
+        <li class="nav-item">
+          <span class="sh-nav-link disabled" aria-disabled="true">
+            <i class="bi bi-people-fill"></i>
+            <span class="flex-grow-1">Students</span>
+            <span class="badge sh-phase-badge">Phase 2</span>
+          </span>
+        </li>
+        <li class="nav-item">
+          <span class="sh-nav-link disabled" aria-disabled="true">
+            <i class="bi bi-journal-bookmark-fill"></i>
+            <span class="flex-grow-1">Classes</span>
+            <span class="badge sh-phase-badge">Phase 2</span>
+          </span>
+        </li>
+        <li class="nav-item">
+          <span class="sh-nav-link disabled" aria-disabled="true">
+            <i class="bi bi-wallet2"></i>
+            <span class="flex-grow-1">Finance</span>
+            <span class="badge sh-phase-badge">Phase 2</span>
+          </span>
+        </li>
+      </ul>
+
+      <div class="sh-nav-section">System</div>
+      <ul class="nav flex-column gap-1">
+        <li class="nav-item">
+          <a href="{% url 'admin:index' %}" class="sh-nav-link">
+            <i class="bi bi-gear-fill"></i>
+            <span>Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- User mini card + Logout -->
+    <div class="sh-sidebar-footer p-3 mt-auto">
+      <div class="sh-user-mini d-flex align-items-center gap-2 mb-3">
+        <span class="sh-avatar sh-avatar-sm">
+          {{ request.user.get_full_name|default:request.user.username|initials }}
+        </span>
+        <div class="min-w-0">
+          <div class="text-white fw-semibold small text-truncate">
+            {{ request.user.get_full_name|default:request.user.username }}
+          </div>
+          <div class="text-white-50 text-truncate" style="font-size: 0.72rem;">
+            {{ request.user.email|default:"Staff Account" }}
+          </div>
+        </div>
+      </div>
+
+      <form method="post" action="{% url 'admin:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary w-100 rounded-pill fw-semibold d-flex align-items-center justify-content-center gap-2">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Logout</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</aside>
+{% endwith %}

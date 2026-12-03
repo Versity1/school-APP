@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block body_class %}sh-public-body{% endblock %}
+
+{% block body %}
+  {% include "partials/public_header.html" %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  {% include "partials/public_footer.html" %}
+{% endblock %}

@@ -1,0 +1,775 @@
+/* ==========================================================================
+   Brightfield Academy — Design Tokens & Component Styles
+   Blends Eikra-inspired public showcase (navy + amber) with a crisp
+   dashboard shell (deep navy sidebar + electric blue topbar + soft surfaces).
+   ========================================================================== */
+
+:root {
+  --sh-ink: #0B1437;
+  --sh-ink-2: #16205A;
+  --sh-primary: #2B3BFF;
+  --sh-primary-600: #1F2BD6;
+  --sh-primary-50: #EEF0FF;
+  --sh-accent: #FDB913;
+  --sh-accent-600: #E5A200;
+  --sh-surface: #F4F6FB;
+  --sh-border: #E6E9F2;
+  --sh-text: #1D2433;
+  --sh-muted: #6B7280;
+  --sh-radius: 16px;
+  --sh-radius-sm: 10px;
+  --sh-shadow: 0 6px 24px rgba(11, 20, 55, 0.06);
+  --sh-shadow-lg: 0 18px 40px rgba(11, 20, 55, 0.12);
+
+  /* Bootstrap 5 CSS variable overrides */
+  --bs-primary: #2B3BFF;
+  --bs-primary-rgb: 43, 59, 255;
+  --bs-warning: #FDB913;
+  --bs-warning-rgb: 253, 185, 19;
+  --bs-body-font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --bs-body-bg: var(--sh-surface);
+  --bs-body-color: var(--sh-text);
+  --bs-border-radius: 0.75rem;
+  --bs-link-color-rgb: 43, 59, 255;
+}
+
+body {
+  font-family: var(--bs-body-font-family);
+  background-color: var(--sh-surface);
+  color: var(--sh-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.fw-extrabold {
+  font-weight: 800;
+}
+
+/* Re-skin Bootstrap compiled primary buttons via --bs-btn-* variables */
+.btn-primary {
+  --bs-btn-color: #ffffff;
+  --bs-btn-bg: var(--sh-primary);
+  --bs-btn-border-color: var(--sh-primary);
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: var(--sh-primary-600);
+  --bs-btn-hover-border-color: var(--sh-primary-600);
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: var(--sh-primary-600);
+  --bs-btn-active-border-color: var(--sh-primary-600);
+  --bs-btn-disabled-bg: var(--sh-primary);
+  --bs-btn-disabled-border-color: var(--sh-primary);
+  box-shadow: 0 6px 16px rgba(43, 59, 255, 0.22);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--sh-primary);
+  --bs-btn-border-color: var(--sh-primary);
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: var(--sh-primary);
+  --bs-btn-hover-border-color: var(--sh-primary);
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: var(--sh-primary-600);
+  --bs-btn-active-border-color: var(--sh-primary-600);
+}
+
+.btn-accent {
+  --bs-btn-color: var(--sh-ink);
+  --bs-btn-bg: var(--sh-accent);
+  --bs-btn-border-color: var(--sh-accent);
+  --bs-btn-hover-color: var(--sh-ink);
+  --bs-btn-hover-bg: var(--sh-accent-600);
+  --bs-btn-hover-border-color: var(--sh-accent-600);
+  --bs-btn-active-color: var(--sh-ink);
+  --bs-btn-active-bg: var(--sh-accent-600);
+  --bs-btn-active-border-color: var(--sh-accent-600);
+  color: var(--sh-ink);
+  background-color: var(--sh-accent);
+  border-color: var(--sh-accent);
+  box-shadow: 0 6px 18px rgba(253, 185, 19, 0.3);
+}
+
+.btn-accent:hover,
+.btn-accent:focus {
+  color: var(--sh-ink);
+  background-color: var(--sh-accent-600);
+  border-color: var(--sh-accent-600);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--sh-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.18);
+}
+
+/* ==========================================================================
+   Brand Mark & Avatars
+   ========================================================================== */
+
+.sh-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--sh-accent);
+  color: var(--sh-ink);
+  font-size: 1.15rem;
+  box-shadow: 0 6px 16px rgba(253, 185, 19, 0.35);
+  flex-shrink: 0;
+}
+
+.sh-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--sh-accent);
+  color: var(--sh-ink);
+  font-weight: 700;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.sh-avatar-sm {
+  width: 34px;
+  height: 34px;
+  font-size: 0.74rem;
+}
+
+.sh-avatar-soft {
+  background: var(--sh-primary-50);
+  color: var(--sh-primary);
+}
+
+/* ==========================================================================
+   Dashboard Shell (Sidebar + Topbar + Main)
+   ========================================================================== */
+
+.sh-app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Bootstrap's .offcanvas-lg forces `background-color: transparent !important` at >=992px,
+   so we need higher specificity + !important to keep the navy sidebar on desktop. */
+.sh-sidebar,
+.sh-sidebar.offcanvas-lg {
+  width: 264px;
+  flex-shrink: 0;
+  --bs-offcanvas-width: 264px;
+  --bs-offcanvas-bg: var(--sh-ink);
+  --bs-offcanvas-color: #ffffff;
+  background-color: var(--sh-ink) !important;
+  color: #ffffff;
+  border-right: 0;
+}
+
+@media (min-width: 992px) {
+  .sh-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+}
+
+.sh-brand {
+  padding: 1.35rem 1.25rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sh-nav-section {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.42);
+  padding: 0.75rem 0.75rem 0.35rem;
+}
+
+.sh-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sh-nav-link:hover {
+  background-color: var(--sh-ink-2);
+  color: #ffffff;
+}
+
+.sh-nav-link.active {
+  background-color: var(--sh-primary);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(43, 59, 255, 0.35);
+}
+
+.sh-nav-link.disabled {
+  color: rgba(255, 255, 255, 0.4);
+  cursor: not-allowed;
+}
+
+.sh-nav-link.disabled:hover {
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.sh-phase-badge {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 0.25em 0.55em;
+  border-radius: 999px;
+}
+
+.sh-sidebar-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.sh-main {
+  flex: 1;
+  min-width: 0;
+  padding: 1.25rem;
+}
+
+@media (min-width: 992px) {
+  .sh-main {
+    padding: 1.25rem 1.75rem 2rem;
+  }
+}
+
+/* Sticky electric-blue topbar */
+.sh-topbar {
+  background: linear-gradient(135deg, #2B3BFF 0%, #5562FF 100%);
+  border-radius: 18px;
+  padding: 0.7rem 1.1rem;
+  position: sticky;
+  top: 1rem;
+  z-index: 1020;
+  box-shadow: 0 12px 28px rgba(43, 59, 255, 0.24);
+}
+
+.sh-search {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 0.2rem 0.9rem;
+  width: 100%;
+  max-width: 340px;
+}
+
+.sh-search-input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  font-size: 0.875rem;
+  padding: 0.25rem 0;
+}
+
+.sh-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.sh-icon-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.sh-icon-btn:hover,
+.sh-icon-btn:focus {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.sh-dot {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sh-accent);
+  border: 1.5px solid #3544FF;
+}
+
+.sh-topbar-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.sh-user-chip {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 0.2rem 0.75rem 0.2rem 0.25rem;
+  color: #ffffff;
+}
+
+.sh-user-chip:hover,
+.sh-user-chip:focus {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Cards, KPIs, Tables & Badges
+   ========================================================================== */
+
+.sh-card {
+  background: #ffffff;
+  border: 1px solid var(--sh-border);
+  border-radius: var(--sh-radius);
+  box-shadow: var(--sh-shadow);
+}
+
+.sh-card-header {
+  padding: 1.1rem 1.35rem;
+  border-bottom: 1px solid var(--sh-border);
+}
+
+.sh-kpi-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--sh-primary-50);
+  color: var(--sh-primary);
+  font-size: 1.1rem;
+}
+
+.sh-kpi-icon-amber {
+  background: rgba(253, 185, 19, 0.16);
+  color: #B77900;
+}
+
+.sh-kpi-icon-danger {
+  background: rgba(240, 68, 56, 0.12);
+  color: #D92D20;
+}
+
+.sh-kpi--featured {
+  background: linear-gradient(135deg, #2B3BFF 0%, #1F2BD6 100%);
+  border-color: transparent;
+  box-shadow: 0 14px 30px rgba(43, 59, 255, 0.28);
+}
+
+.sh-kpi--featured .sh-kpi-icon {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.sh-table > thead th {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sh-muted);
+  background: #F9FAFD;
+  border-bottom: 1px solid var(--sh-border);
+  padding: 0.85rem 1.25rem;
+  white-space: nowrap;
+}
+
+.sh-table > tbody td {
+  padding: 0.9rem 1.25rem;
+  border-bottom-color: var(--sh-border);
+}
+
+.sh-table > tbody tr {
+  transition: background-color 0.14s ease;
+}
+
+.sh-table > tbody tr:hover {
+  background-color: var(--sh-primary-50);
+}
+
+/* Status Badges */
+.sh-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sh-badge-pending {
+  background: rgba(253, 185, 19, 0.18);
+  color: #9A6700;
+}
+
+.sh-badge-review {
+  background: rgba(43, 59, 255, 0.12);
+  color: var(--sh-primary);
+}
+
+.sh-badge-interview {
+  background: rgba(122, 90, 248, 0.14);
+  color: #5925DC;
+}
+
+.sh-badge-approved {
+  background: rgba(18, 183, 106, 0.14);
+  color: #027A48;
+}
+
+.sh-badge-rejected {
+  background: rgba(240, 68, 56, 0.14);
+  color: #B42318;
+}
+
+.sh-badge-waitlisted {
+  background: rgba(107, 114, 128, 0.14);
+  color: #374151;
+}
+
+/* ==========================================================================
+   HTMX 4 Loading Regions, Spinners, Progress Bar & Toasts
+   ========================================================================== */
+
+.sh-skeleton-overlay {
+  display: none;
+}
+
+.sh-loading-region.htmx-request > .sh-skeleton-overlay {
+  display: block;
+}
+
+.sh-loading-region.htmx-request > .sh-region-content {
+  display: none;
+}
+
+.placeholder {
+  border-radius: 6px;
+}
+
+.btn.htmx-request {
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+/* Global top progress bar */
+.sh-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 2000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.sh-progress.is-active {
+  opacity: 1;
+}
+
+.sh-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--sh-accent) 0%, var(--sh-primary) 100%);
+  box-shadow: 0 0 10px rgba(43, 59, 255, 0.55);
+  transition: width 0.25s ease;
+}
+
+/* Bootstrap Toast customization */
+.toast-container {
+  z-index: 1090;
+}
+
+.sh-toast {
+  background: #ffffff;
+  border-radius: var(--sh-radius-sm);
+  border-left: 4px solid var(--sh-primary) !important;
+  box-shadow: var(--sh-shadow-lg);
+  min-width: 290px;
+}
+
+.sh-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 0.95rem;
+}
+
+.sh-toast-success {
+  border-left-color: #12B76A !important;
+}
+.sh-toast-success .sh-toast-icon {
+  background: rgba(18, 183, 106, 0.14);
+  color: #12B76A;
+}
+
+.sh-toast-danger,
+.sh-toast-error {
+  border-left-color: #F04438 !important;
+}
+.sh-toast-danger .sh-toast-icon,
+.sh-toast-error .sh-toast-icon {
+  background: rgba(240, 68, 56, 0.14);
+  color: #F04438;
+}
+
+.sh-toast-warning {
+  border-left-color: var(--sh-accent) !important;
+}
+.sh-toast-warning .sh-toast-icon {
+  background: rgba(253, 185, 19, 0.18);
+  color: #B77900;
+}
+
+.sh-toast-info {
+  border-left-color: var(--sh-primary) !important;
+}
+.sh-toast-info .sh-toast-icon {
+  background: var(--sh-primary-50);
+  color: var(--sh-primary);
+}
+
+/* ==========================================================================
+   Public Site (Eikra-inspired header, hero, feature strip, steps, footer)
+   ========================================================================== */
+
+.sh-topinfo {
+  background-color: var(--sh-ink);
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.hover-white:hover {
+  color: #ffffff !important;
+}
+
+.sh-public-nav {
+  box-shadow: 0 4px 20px rgba(11, 20, 55, 0.05);
+}
+
+.sh-public-nav .nav-link {
+  position: relative;
+  font-weight: 600;
+  color: var(--sh-text);
+  padding: 0.55rem 0.9rem;
+}
+
+.sh-public-nav .nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.9rem;
+  right: 0.9rem;
+  bottom: 0.25rem;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--sh-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.2s ease;
+}
+
+.sh-public-nav .nav-link:hover::after,
+.sh-public-nav .nav-link.active::after {
+  transform: scaleX(1);
+}
+
+.sh-hero {
+  min-height: 560px;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(135deg, #0B1437 0%, #16205A 52%, #2B3BFF 100%);
+  background-size: 26px 26px, 100% 100%;
+  padding-bottom: 5.5rem;
+}
+
+.sh-hero-bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+}
+
+.sh-orb-1 {
+  width: 340px;
+  height: 340px;
+  top: -80px;
+  right: -60px;
+  background: rgba(253, 185, 19, 0.22);
+}
+
+.sh-orb-2 {
+  width: 280px;
+  height: 280px;
+  bottom: 20px;
+  left: -80px;
+  background: rgba(43, 59, 255, 0.35);
+}
+
+.sh-hero-pill {
+  background: rgba(253, 185, 19, 0.16);
+  color: var(--sh-accent);
+  border: 1px solid rgba(253, 185, 19, 0.35);
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+  font-weight: 600;
+}
+
+.sh-glass {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 24px 48px rgba(7, 13, 38, 0.32);
+}
+
+.sh-mock-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.sh-mock-dot.done {
+  background: #12B76A;
+  color: #ffffff;
+}
+
+.sh-mock-dot.active {
+  background: var(--sh-accent);
+  color: var(--sh-ink);
+}
+
+.sh-mini-av {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #ffffff;
+  border: 2px solid rgba(11, 20, 55, 0.85);
+  margin-left: -6px;
+}
+
+.sh-mini-av:first-child {
+  margin-left: 0;
+}
+
+.sh-feature-strip {
+  margin-top: -70px;
+  z-index: 2;
+}
+
+.sh-feature-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(253, 185, 19, 0.16);
+  color: var(--sh-accent-600);
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.sh-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--sh-primary-50);
+  color: var(--sh-primary);
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.sh-stats-band {
+  background: linear-gradient(135deg, #0B1437 0%, #16205A 100%);
+}
+
+.sh-cta-band {
+  background: linear-gradient(135deg, #FDB913 0%, #F59E0B 100%);
+  color: var(--sh-ink);
+}
+
+.sh-footer {
+  background-color: var(--sh-ink);
+}
+
+.sh-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--sh-primary-50);
+  color: var(--sh-primary);
+  font-size: 1.75rem;
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+
+@media (max-width: 991.98px) {
+  .sh-hero {
+    min-height: auto;
+    padding-bottom: 4.5rem;
+  }
+
+  .sh-feature-strip {
+    margin-top: -40px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .sh-hero h1 {
+    font-size: 2rem;
+  }
+
+  .sh-main {
+    padding: 0.9rem;
+  }
+
+  .sh-topbar {
+    top: 0.5rem;
+    border-radius: 14px;
+  }
+}

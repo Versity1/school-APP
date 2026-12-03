@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block body_class %}sh-dashboard-body{% endblock %}
+
+{% block body %}
+<div class="sh-app">
+  {% include "partials/sidebar.html" %}
+
+  <main class="sh-main">
+    {% include "partials/topbar.html" %}
+
+    <div class="sh-page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+      <div>
+        {% block breadcrumbs %}{% endblock %}
+        <h1 class="h4 fw-bold mb-1">{% block page_title %}Dashboard{% endblock %}</h1>
+        {% block page_subtitle %}{% endblock %}
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        {% block page_actions %}{% endblock %}
+      </div>
+    </div>
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% load ui %}
+<div class="table-responsive" aria-busy="true" aria-label="Loading table">
+  <table class="table sh-table align-middle mb-0">
+    <thead>
+      <tr>
+        {% for _ in cols|times:5 %}
+          <th class="placeholder-glow">
+            <span class="placeholder col-6"></span>
+          </th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for _ in rows|times:5 %}
+        <tr>
+          {% for _ in cols|times:5 %}
+            <td class="placeholder-glow">
+              {% if forloop.first %}
+                <div class="d-flex align-items-center gap-2">
+                  <span class="placeholder rounded-circle flex-shrink-0" style="width: 36px; height: 36px;"></span>
+                  <div class="flex-grow-1">
+                    <span class="placeholder col-8 d-block mb-1"></span>
+                    <span class="placeholder col-5 d-block" style="height: 0.65rem;"></span>
+                  </div>
+                </div>
+              {% elif forloop.last %}
+                <span class="placeholder rounded-pill col-7" style="height: 1.5rem;"></span>
+              {% else %}
+                <span class="placeholder {% cycle 'col-8' 'col-6' 'col-7' %}"></span>
+              {% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

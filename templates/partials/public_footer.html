@@ -1,0 +1,47 @@
+<footer class="sh-footer text-white pt-5 pb-4" id="footer-contact">
+  <div class="container">
+    <div class="row g-4 pb-4 border-bottom border-white border-opacity-10">
+      <div class="col-lg-5">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="sh-brand-mark">
+            <i class="bi bi-mortarboard-fill"></i>
+          </span>
+          <span class="fs-5 fw-bold">{{ SCHOOL_NAME }}</span>
+        </div>
+        <p class="text-white-50 small mb-3" style="max-width: 360px;">
+          {{ SCHOOL_TAGLINE }}. Empowering students with modern academics, character leadership, and a streamlined digital campus experience.
+        </p>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <h6 class="fw-bold text-uppercase small letter-spacing-1 mb-3">Quick Links</h6>
+        <ul class="list-unstyled d-flex flex-column gap-2 small">
+          <li><a href="{% url 'core:home' %}" class="text-white-50 text-decoration-none">Home</a></li>
+          <li><a href="{% url 'admissions:apply' %}" class="text-white-50 text-decoration-none">Online Admission</a></li>
+          <li><a href="#how-it-works" class="text-white-50 text-decoration-none">Admission Process</a></li>
+          <li><a href="{% url 'core:dashboard' %}" class="text-white-50 text-decoration-none">Staff Portal</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-4">
+        <h6 class="fw-bold text-uppercase small letter-spacing-1 mb-3">Contact</h6>
+        <ul class="list-unstyled d-flex flex-column gap-2 small text-white-50">
+          {% if SCHOOL_CONTACT.address %}
+          <li><i class="bi bi-geo-alt text-warning me-2"></i>{{ SCHOOL_CONTACT.address }}</li>
+          {% endif %}
+          {% if SCHOOL_CONTACT.email %}
+          <li><i class="bi bi-envelope text-warning me-2"></i>{{ SCHOOL_CONTACT.email }}</li>
+          {% endif %}
+          {% if SCHOOL_CONTACT.phone %}
+          <li><i class="bi bi-telephone text-warning me-2"></i>{{ SCHOOL_CONTACT.phone }}</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center pt-4 small text-white-50 gap-2">
+      <span>&copy; {% now "Y" %} {{ SCHOOL_NAME }}. All rights reserved.</span>
+      <span>Powered by Django &amp; HTMX</span>
+    </div>
+  </div>
+</footer>

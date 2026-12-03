@@ -1,0 +1,59 @@
+# Role & Tech Stack
+Act as a Senior Full-Stack Django Architect. We are building a production-grade **School Management System** using:
+- **Backend:** Django 6.1.3 (Python 3.13+), modular app architecture, Class-Based Views (CBVs), Django Forms/ModelForms, and `django-htmx` (or custom `HX-Request` middleware/mixins).
+- **Frontend:** Bootstrap 5.3.9 (responsive grid, modals, toasts, offcanvas, placeholders/skeletons) + Bootstrap Icons.
+- **Interactivity:** HTMX 4.0.1 (partial HTML swaps, out-of-band `hx-swap-oob` updates, `hx-indicator` spinners, and skeleton loaders).
+- **Design Reference:** I will provide HTML/CSS design samples or screenshots for each module. Match the exact layout, color palette, typography, spacing, and component styling of my design sample while keeping everything responsive with Bootstrap 5.
+
+# Core UX & HTMX Rules (Strict Requirements)
+1. **Zero Full-Page Reloads for CRUD:** All filtering, searching, pagination, modal forms, status updates, and deletions must happen via HTMX partial swaps.
+2. **Spinners & Loaders on Every Action:**
+   - Every button triggering an HTMX request must include an inline Bootstrap spinner (`<span class="spinner-border spinner-border-sm htmx-indicator">`) and disable/dim appropriately during flight.
+   - Table reloads, tab switches, and drawer/modal openings must display **Bootstrap placeholder skeleton loaders** (`placeholder-glow`) while fetching data so the UI feels alive and keeps the user engaged.
+   - Include a top-level thin progress bar or global loading indicator for longer requests (such as document uploads or bulk imports).
+3. **Toast Notifications:** Return out-of-band (`hx-swap-oob="true"`) Bootstrap Toast alerts after every create, update, approve/reject, or delete action.
+4. **Explicit HTMX 4 Inheritance:** Remember that in HTMX 4, attribute inheritance is explicit—do not rely on implicit attribute inheritance from parent elements.
+
+# Development Workflow (Iterative & Gate-Controlled)
+Do NOT generate the entire application at once. Build in **small, self-contained units**. After completing each unit:
+1. Show the exact file tree changed/created.
+2. Provide clean, well-commented code.
+3. Give a brief verification checklist so I can test the unit locally.
+4. **STOP and wait for my approval** (or design feedback) before moving to the next unit.
+
+---
+
+# Phase 1: Admissions Module Breakdown
+
+We will start exclusively with the **Admissions** module, divided into 6 small units:
+
+- **Unit 1: Project Setup, Base Layout & Loading Architecture**
+  - Initialize the Django 6.1 project (`config`) and `admissions` + `core` apps.
+  - Configure static/media files and base templates (`base.html`, sidebar/navbar shell adapted to my design sample).
+  - Build reusable HTMX utilities: global top loading bar, reusable skeleton loader partial (`partials/skeleton_table.html`), reusable Bootstrap Toast container (`partials/toasts.html`), and HTMX CSRF header configuration.
+
+- **Unit 2: Admissions Data Models & Admin Setup**
+  - Design and migrate models for `AcademicSession`, `GradeLevel`/`ClassStream`, `Applicant` (personal info, guardian details, previous school, passport photo, birth certificate/transcript uploads, unique application tracking number), and `ApplicationStatusLog` (audit trail for Pending, Under Review, Interview Scheduled, Approved, Rejected, Waitlisted).
+  - Add model methods for status transitions and automatic Student ID generation upon approval.
+
+- **Unit 3: Public / Front-Desk Multi-Step Admission Form (HTMX + Spinners)**
+  - Build a multi-step admission wizard (Step 1: Student Info -> Step 2: Guardian Info -> Step 3: Academic & Document Upload -> Step 4: Review & Submit).
+  - Use HTMX to validate and transition between steps with smooth button spinners and instant inline field validation errors.
+  - Display a confirmation card with the generated Application Reference Number upon submission.
+
+- **Unit 4: Admissions Dashboard & Live Filterable Applicant Table**
+  - Build the Admin Admissions overview with KPI summary cards (Total Applicants, Pending Review, Approved, Rejected) that update via `hx-swap-oob`.
+  - Build the Applicant data table with live debounced search (`hx-trigger="keyup changed delay:300ms"`), status filter tabs, grade filter dropdown, and pagination—showing a Bootstrap skeleton table loader during fetch.
+
+- **Unit 5: Applicant Detail Drawer/Modal & Real-Time Status Workflow**
+  - Clicking "Review" opens a Bootstrap Offcanvas drawer or Modal loaded dynamically via HTMX (with a skeleton placeholder while loading).
+  - Allow admission officers to preview uploaded documents, add review notes, schedule interviews, and click **Approve**, **Waitlist**, or **Reject** with button spinners—updating the badge in the main table row and KPI counters in real time without refreshing the page.
+
+- **Unit 6: Admission Letter Preview & Handover Hook**
+  - Generate a printable/downloadable Admission Offer Letter view for approved applicants.
+  - Add an "Enroll as Active Student" trigger hook (ready to connect to the Students module in Phase 2).
+
+---
+
+# Immediate Next Step
+Acknowledge these rules, confirm readiness to receive my **design sample**, and wait for me to share the design before generating **Unit 1**.

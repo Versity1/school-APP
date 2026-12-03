@@ -1,0 +1,28 @@
+{% with tag=message.level_tag|default:'info' %}
+<div class="toast sh-toast sh-toast-{{ tag }} border-0"
+     role="alert"
+     aria-live="assertive"
+     aria-atomic="true"
+     data-bs-delay="4500">
+  <div class="toast-body d-flex align-items-start gap-3 p-3">
+    <span class="sh-toast-icon flex-shrink-0">
+      {% if tag == 'success' %}
+        <i class="bi bi-check-circle-fill"></i>
+      {% elif tag == 'danger' or tag == 'error' %}
+        <i class="bi bi-x-circle-fill"></i>
+      {% elif tag == 'warning' %}
+        <i class="bi bi-exclamation-triangle-fill"></i>
+      {% else %}
+        <i class="bi bi-info-circle-fill"></i>
+      {% endif %}
+    </span>
+    <div class="flex-grow-1 min-w-0">
+      <div class="fw-bold small mb-0">
+        {% if tag == 'success' %}Success{% elif tag == 'danger' or tag == 'error' %}Error{% elif tag == 'warning' %}Warning{% else %}Info{% endif %}
+      </div>
+      <div class="text-muted small">{{ message }}</div>
+    </div>
+    <button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="toast" aria-label="Close"></button>
+  </div>
+</div>
+{% endwith %}
