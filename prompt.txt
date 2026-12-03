@@ -1,4 +1,5 @@
 # Role & Tech Stack
+I made a change
 Act as a Senior Full-Stack Django Architect. We are building a production-grade **School Management System** using:
 - **Backend:** Django 6.1.3 (Python 3.13+), modular app architecture, Class-Based Views (CBVs), Django Forms/ModelForms, and `django-htmx` (or custom `HX-Request` middleware/mixins).
 - **Frontend:** Bootstrap 5.3.9 (responsive grid, modals, toasts, offcanvas, placeholders/skeletons) + Bootstrap Icons.
