@@ -1,0 +1,64 @@
+{% load ui %}
+<tr id="applicant-row-{{ applicant.pk }}" {% if oob %}hx-swap-oob="outerHTML"{% endif %}>
+  <td>
+    <div class="d-flex align-items-center gap-2">
+      {% if applicant.passport_photo %}
+        <img src="{{ applicant.passport_photo.url }}"
+             alt="{{ applicant.full_name }}"
+             class="rounded-circle object-fit-cover flex-shrink-0"
+             style="width: 36px; height: 36px;">
+      {% else %}
+        <span class="sh-avatar sh-avatar-sm sh-avatar-soft">{{ applicant.full_name|initials }}</span>
+      {% endif %}
+      <div class="min-w-0">
+        <div class="fw-semibold text-truncate">{{ applicant.full_name }}</div>
+        <div class="text-muted small font-monospace">
+          {{ applicant.application_number }}
+          {% if applicant.student_id %}
+            <span class="text-success fw-semibold">&middot; {{ applicant.student_id }}</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </td>
+  <td>
+    <div class="fw-medium small">{{ applicant.grade_level.name }}</div>
+    {% if applicant.assigned_stream %}
+      <div class="text-muted" style="font-size: 0.74rem;">{{ applicant.assigned_stream.name }}</div>
+    {% endif %}
+  </td>
+  <td>
+    <div class="small fw-medium">{{ applicant.guardian_full_name }}</div>
+    <div class="text-muted" style="font-size: 0.74rem;">{{ applicant.guardian_phone }}</div>
+  </td>
+  <td>
+    <div class="small text-muted">{{ applicant.created_at|date:"M j, Y" }}</div>
+    <span class="badge bg-light text-muted border fw-normal" style="font-size: 0.68rem;">
+      {{ applicant.get_source_display }}
+    </span>
+  </td>
+  <td>
+    <span class="sh-badge sh-badge-{{ applicant.status_badge }}">
+      {{ applicant.get_status_display }}
+    </span>
+    {% if applicant.is_enrolled %}
+      <div class="mt-1">
+        <span class="badge bg-success-subtle text-success rounded-pill" style="font-size: 0.68rem;">
+          <i class="bi bi-mortarboard-fill me-1"></i>Enrolled
+        </span>
+      </div>
+    {% endif %}
+  </td>
+  <td class="text-end">
+    <button type="button"
+            class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#applicantDrawer"
+            data-sh-open-drawer
+            hx-get="{% url 'admissions:applicant_detail' applicant.public_id %}"
+            hx-target="#applicant-drawer-body"
+            hx-swap="innerHTML">
+      Review {% include "partials/btn_spinner.html" %}
+    </button>
+  </td>
+</tr>

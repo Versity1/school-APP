@@ -1,0 +1,11 @@
+{% include "admissions/partials/applicant_drawer.html" %}
+
+{# Out-of-band update for the applicant's row in the main table (wrapped in table/tbody so HTML5 parser keeps <tr>) #}
+<table class="d-none" aria-hidden="true">
+  <tbody>
+    {% include "admissions/partials/applicant_row.html" with oob=True %}
+  </tbody>
+</table>
+
+{# Out-of-band update for the dashboard KPI cards #}
+{% include "admissions/partials/kpi_cards.html" with oob=True %}

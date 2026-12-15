@@ -1,0 +1,53 @@
+<div id="admissions-kpis"
+     class="row g-3 mb-4"
+     {% if oob %}hx-swap-oob="outerHTML"{% endif %}>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="sh-card sh-kpi p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-muted small fw-semibold">Total Applicants</span>
+        <span class="sh-kpi-icon"><i class="bi bi-people-fill"></i></span>
+      </div>
+      <div class="h3 fw-extrabold mb-1">{{ kpis.total }}</div>
+      <div class="small text-muted">
+        {{ kpis.interview }} interview &middot; {{ kpis.waitlisted }} waitlisted
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="sh-card sh-kpi p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-muted small fw-semibold">Pending Review</span>
+        <span class="sh-kpi-icon sh-kpi-icon-amber"><i class="bi bi-hourglass-split"></i></span>
+      </div>
+      <div class="h3 fw-extrabold mb-1">{{ kpis.pending_review }}</div>
+      <div class="small text-muted">
+        {{ kpis.pending }} pending &middot; {{ kpis.under_review }} under review
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="sh-card sh-kpi sh-kpi--featured p-3 h-100 text-white">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-white-50 small fw-semibold">Approved</span>
+        <span class="sh-kpi-icon"><i class="bi bi-patch-check-fill"></i></span>
+      </div>
+      <div class="h3 fw-extrabold mb-1">{{ kpis.approved }}</div>
+      <div class="small text-white-50">
+        {{ kpis.enrolled }} enrolled as active student{{ kpis.enrolled|pluralize }}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="sh-card sh-kpi p-3 h-100">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="text-muted small fw-semibold">Rejected</span>
+        <span class="sh-kpi-icon sh-kpi-icon-danger"><i class="bi bi-x-octagon-fill"></i></span>
+      </div>
+      <div class="h3 fw-extrabold mb-1">{{ kpis.rejected }}</div>
+      <div class="small text-muted">Can be re-opened on appeal</div>
+    </div>
+  </div>
+</div>

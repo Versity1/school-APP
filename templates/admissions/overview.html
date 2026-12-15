@@ -11,19 +11,165 @@
 </nav>
 {% endblock %}
 
-{% block page_title %}Admissions Overview{% endblock %}
+{% block page_title %}Admissions{% endblock %}
+
+{% block page_subtitle %}
+<p class="text-muted small mb-0">
+  Review incoming applications, schedule interviews, and issue admission offers in real time.
+</p>
+{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'admissions:apply' %}?source=front_desk&reset=1"
+   class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold">
+  <i class="bi bi-person-plus-fill me-1"></i>Front-Desk Application
+</a>
+{% endblock %}
 
 {% block content %}
-<div class="sh-card sh-empty text-center p-5">
-  <div class="sh-empty-icon mx-auto mb-3">
-    <i class="bi bi-kanban"></i>
+<!-- KPI Summary Cards (updated via hx-swap-oob on status changes) -->
+{% include "admissions/partials/kpi_cards.html" %}
+
+<!-- Filter Bar & Live Applicant Table -->
+<div class="sh-card sh-loading-region" id="applicant-table-region">
+  <div class="sh-card-header">
+    <form id="admissions-filters" class="d-flex flex-column gap-3" onsubmit="return false;">
+      <!-- Status Filter Tabs (declarative radio pills, zero full-page reloads) -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="sh-filter-pills d-flex flex-wrap gap-1" role="radiogroup" aria-label="Filter by status">
+          <input type="radio" class="btn-check" name="status" id="st-all" value=""
+                 {% if not filters.status %}checked{% endif %}
+                 hx-get="{% url 'admissions:applicant_table' %}"
+                 hx-trigger="change"
+                 hx-target="#applicant-table-content"
+                 hx-swap="innerHTML"
+                 hx-include="#admissions-filters"
+                 hx-indicator="#applicant-table-region">
+          <label class="sh-pill-tab" for="st-all">All</label>
+
+          {% for value, label in status_choices %}
+            <input type="radio" class="btn-check" name="status" id="st-{{ value }}" value="{{ value }}"
+                   {% if filters.status == value %}checked{% endif %}
+                   hx-get="{% url 'admissions:applicant_table' %}"
+                   hx-trigger="change"
+                   hx-target="#applicant-table-content"
+                   hx-swap="innerHTML"
+                   hx-include="#admissions-filters"
+                   hx-indicator="#applicant-table-region">
+            <label class="sh-pill-tab" for="st-{{ value }}">{{ label }}</label>
+          {% endfor %}
+        </div>
+
+        <button id="admissions-refresh-btn"
+                type="button"
+                class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold"
+                hx-get="{% url 'admissions:applicant_table' %}"
+                hx-target="#applicant-table-content"
+                hx-swap="innerHTML"
+                hx-include="#admissions-filters"
+                hx-indicator="#applicant-table-region"
+                hx-disable="#admissions-refresh-btn">
+          <i class="bi bi-arrow-clockwise"></i> Refresh {% include "partials/btn_spinner.html" %}
+        </button>
+      </div>
+
+      <!-- Search + Grade + Source Dropdowns -->
+      <div class="row g-2 align-items-center">
+        <div class="col-md-5">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-white border-end-0 text-muted">
+              <i class="bi bi-search"></i>
+            </span>
+            <input type="search"
+                   name="q"
+                   value="{{ filters.q }}"
+                   class="form-control border-start-0"
+                   placeholder="Search by name, ref #, student ID, or guardian..."
+                   aria-label="Search applicants"
+                   hx-get="{% url 'admissions:applicant_table' %}"
+                   hx-trigger="keyup changed delay:300ms, search"
+                   hx-target="#applicant-table-content"
+                   hx-swap="innerHTML"
+                   hx-include="#admissions-filters"
+                   hx-indicator="#applicant-table-region">
+          </div>
+        </div>
+
+        <div class="col-6 col-md-4">
+          <select name="grade"
+                  class="form-select form-select-sm"
+                  aria-label="Filter by grade"
+                  hx-get="{% url 'admissions:applicant_table' %}"
+                  hx-trigger="change"
+                  hx-target="#applicant-table-content"
+                  hx-swap="innerHTML"
+                  hx-include="#admissions-filters"
+                  hx-indicator="#applicant-table-region">
+            <option value="">All Grade Levels</option>
+            {% for g in grades %}
+              <option value="{{ g.pk }}" {% if filters.grade == g.pk|stringformat:"s" %}selected{% endif %}>
+                {{ g.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-6 col-md-3">
+          <select name="source"
+                  class="form-select form-select-sm"
+                  aria-label="Filter by source"
+                  hx-get="{% url 'admissions:applicant_table' %}"
+                  hx-trigger="change"
+                  hx-target="#applicant-table-content"
+                  hx-swap="innerHTML"
+                  hx-include="#admissions-filters"
+                  hx-indicator="#applicant-table-region">
+            <option value="">All Sources</option>
+            {% for value, label in source_choices %}
+              <option value="{{ value }}" {% if filters.source == value %}selected{% endif %}>
+                {{ label }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </form>
   </div>
-  <h2 class="h5 fw-bold mb-2">Admissions dashboard arrives in Unit 4</h2>
-  <p class="text-muted small mx-auto mb-4" style="max-width: 440px;">
-    Live KPI summary cards, filterable applicant tables, skeleton loading states, and the real-time review drawer will be connected here once models and the admission form are built in Units 2–4.
-  </p>
-  <a href="{% url 'core:dashboard' %}" class="btn btn-primary rounded-pill px-4 fw-semibold">
-    <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
-  </a>
+
+  <!-- Skeleton overlay shown automatically whenever #applicant-table-region has .htmx-request -->
+  <div class="sh-skeleton-overlay">
+    {% include "partials/skeleton_table.html" with rows=6 cols=6 %}
+  </div>
+
+  <div class="sh-region-content" id="applicant-table-content">
+    {% include "admissions/partials/applicant_table.html" %}
+  </div>
 </div>
+
+<!-- Applicant Detail Offcanvas Drawer (Unit 5) -->
+<div class="offcanvas offcanvas-end sh-drawer"
+     tabindex="-1"
+     id="applicantDrawer"
+     aria-labelledby="applicantDrawerLabel">
+  <div id="applicant-drawer-body" class="h-100 d-flex flex-column">
+    <div class="offcanvas-header border-bottom">
+      <h5 class="offcanvas-title fw-bold" id="applicantDrawerLabel">Applicant Review</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      {% include "partials/skeleton_card.html" %}
+    </div>
+  </div>
+</div>
+
+<!-- Hidden template cloned into #applicant-drawer-body right before each HTMX drawer load -->
+<template id="drawer-skeleton-tpl">
+  <div class="offcanvas-header border-bottom">
+    <h5 class="offcanvas-title fw-bold" id="applicantDrawerLabel">Loading applicant...</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    {% include "partials/skeleton_card.html" %}
+  </div>
+</template>
 {% endblock %}

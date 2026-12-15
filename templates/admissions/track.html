@@ -1,0 +1,48 @@
+{% extends "layouts/public.html" %}
+
+{% block title %}Track Application{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="text-center mb-4">
+          <span class="badge sh-badge sh-badge-review mb-2">Application Tracker</span>
+          <h1 class="h3 fw-bold mb-2">Check Your Admission Status</h1>
+          <p class="text-muted small mb-0">
+            Enter your Application Reference Number (e.g. <code>BFA-2026-0001</code>) to see live review milestones.
+          </p>
+        </div>
+
+        <div class="sh-card p-4 mb-4">
+          <form method="post"
+                action="{% url 'admissions:track' %}"
+                hx-post="{% url 'admissions:track' %}"
+                hx-target="#track-result"
+                hx-swap="innerHTML"
+                hx-disable="#track-submit-btn"
+                class="row g-2 align-items-end">
+            {% csrf_token %}
+            <div class="col-sm-8">
+              <label for="{{ form.application_number.id_for_label }}" class="form-label fw-semibold small">
+                {{ form.application_number.label }}
+              </label>
+              {{ form.application_number }}
+            </div>
+            <div class="col-sm-4">
+              <button id="track-submit-btn" type="submit" class="btn btn-primary w-100 rounded-pill fw-semibold py-2">
+                <i class="bi bi-search me-1"></i>Track Status {% include "partials/btn_spinner.html" %}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div id="track-result">
+          {% include "admissions/partials/track_result.html" %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% if page_obj.object_list %}
+<div class="table-responsive">
+  <table class="table sh-table align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Applicant</th>
+        <th>Grade Level</th>
+        <th>Guardian</th>
+        <th>Applied</th>
+        <th>Status</th>
+        <th class="text-end">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for applicant in page_obj.object_list %}
+        {% include "admissions/partials/applicant_row.html" %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Pagination -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-3 border-top">
+  <div class="small text-muted">
+    Showing <strong>{{ page_obj.start_index }}–{{ page_obj.end_index }}</strong>
+    of <strong>{{ page_obj.paginator.count }}</strong> applicant{{ page_obj.paginator.count|pluralize }}
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+    <nav aria-label="Applicant table pagination">
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+          {% if page_obj.has_previous %}
+            <button type="button"
+                    class="page-link"
+                    hx-get="{% url 'admissions:applicant_table' %}?page={{ page_obj.previous_page_number }}"
+                    hx-target="#applicant-table-content"
+                    hx-swap="innerHTML"
+                    hx-include="#admissions-filters"
+                    hx-indicator="#applicant-table-region">
+              &laquo; Prev
+            </button>
+          {% else %}
+            <span class="page-link">&laquo; Prev</span>
+          {% endif %}
+        </li>
+
+        {% for num in page_obj.paginator.page_range %}
+          <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+            <button type="button"
+                    class="page-link"
+                    hx-get="{% url 'admissions:applicant_table' %}?page={{ num }}"
+                    hx-target="#applicant-table-content"
+                    hx-swap="innerHTML"
+                    hx-include="#admissions-filters"
+                    hx-indicator="#applicant-table-region">
+              {{ num }}
+            </button>
+          </li>
+        {% endfor %}
+
+        <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+          {% if page_obj.has_next %}
+            <button type="button"
+                    class="page-link"
+                    hx-get="{% url 'admissions:applicant_table' %}?page={{ page_obj.next_page_number }}"
+                    hx-target="#applicant-table-content"
+                    hx-swap="innerHTML"
+                    hx-include="#admissions-filters"
+                    hx-indicator="#applicant-table-region">
+              Next &raquo;
+            </button>
+          {% else %}
+            <span class="page-link">Next &raquo;</span>
+          {% endif %}
+        </li>
+      </ul>
+    </nav>
+  {% endif %}
+</div>
+{% else %}
+<div class="text-center p-5">
+  <div class="sh-empty-icon mx-auto mb-3">
+    <i class="bi bi-inbox"></i>
+  </div>
+  <h3 class="h6 fw-bold mb-1">No matching applicants</h3>
+  <p class="text-muted small mb-0">Try adjusting your search query, status tab, or grade filter.</p>
+</div>
+{% endif %}

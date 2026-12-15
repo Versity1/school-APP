@@ -175,6 +175,11 @@ SCHOOL_CONTACT = {
     'phone': '+234 800 000 0000',
 }
 
+# Admissions numbering
+# Application numbers look like BFA-2026-0001; Student IDs like BFA/2026/0001.
+ADMISSION_REF_PREFIX = 'BFA'
+STUDENT_ID_PREFIX = 'BFA'
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration

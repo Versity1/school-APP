@@ -773,3 +773,181 @@ body {
     border-radius: 14px;
   }
 }
+
+/* ==========================================================================
+   Admissions Module (Units 3–6): Stepper, Filter Pills, Drawer, Timeline & Letter
+   ========================================================================== */
+
+.sh-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+.sh-stepper-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--sh-radius-sm);
+  background: var(--sh-surface);
+  color: var(--sh-muted);
+  border: 1px solid transparent;
+  transition: all 0.16s ease;
+}
+
+.sh-stepper-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  color: var(--sh-muted);
+  border: 1px solid var(--sh-border);
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.sh-stepper-num {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+
+.sh-stepper-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sh-stepper-item.active {
+  background: var(--sh-primary-50);
+  border-color: rgba(43, 59, 255, 0.22);
+  color: var(--sh-primary);
+}
+
+.sh-stepper-item.active .sh-stepper-circle {
+  background: var(--sh-primary);
+  border-color: var(--sh-primary);
+  color: #ffffff;
+}
+
+.sh-stepper-item.done {
+  background: rgba(18, 183, 106, 0.08);
+  color: #027A48;
+}
+
+.sh-stepper-item.done .sh-stepper-circle {
+  background: #12B76A;
+  border-color: #12B76A;
+  color: #ffffff;
+}
+
+.sh-upload-box {
+  background: #F9FAFD;
+  border: 1.5px dashed var(--sh-border);
+}
+
+.sh-success-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgba(18, 183, 106, 0.14);
+  color: #12B76A;
+  font-size: 2.2rem;
+}
+
+.sh-ref-box {
+  background: var(--sh-primary-50);
+  border: 1px dashed rgba(43, 59, 255, 0.35);
+}
+
+/* Filter Pill Tabs */
+.sh-pill-tab {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--sh-muted);
+  background: var(--sh-surface);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  user-select: none;
+}
+
+.sh-pill-tab:hover {
+  color: var(--sh-primary);
+  background: var(--sh-primary-50);
+}
+
+.btn-check:checked + .sh-pill-tab {
+  background: var(--sh-primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(43, 59, 255, 0.25);
+}
+
+/* Applicant Detail Drawer */
+.sh-drawer {
+  --bs-offcanvas-width: 520px;
+}
+
+/* Status Audit Timeline */
+.sh-timeline {
+  position: relative;
+  padding-left: 1.35rem;
+  border-left: 2px solid var(--sh-border);
+  margin-left: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sh-timeline-item {
+  position: relative;
+}
+
+.sh-timeline-dot {
+  position: absolute;
+  left: -1.78rem;
+  top: 0.25rem;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--sh-primary);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 2px var(--sh-primary-50);
+}
+
+/* Printable Admission Offer Letter */
+.sh-letter-sheet {
+  max-width: 820px;
+  border: 1px solid var(--sh-border);
+}
+
+@media (max-width: 767.98px) {
+  .sh-stepper {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media print {
+  body.sh-letter-body {
+    background: #ffffff !important;
+  }
+
+  .sh-letter-sheet {
+    box-shadow: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+}

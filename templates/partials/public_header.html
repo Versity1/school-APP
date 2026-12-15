@@ -42,7 +42,10 @@
           <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'core:home' %}">Home</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link {% if request.resolver_match.namespace == 'admissions' %}active{% endif %}" href="{% url 'admissions:apply' %}">Admissions</a>
+          <a class="nav-link {% if request.resolver_match.namespace == 'admissions' and request.resolver_match.url_name == 'apply' %}active{% endif %}" href="{% url 'admissions:apply' %}">Admissions</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.namespace == 'admissions' and request.resolver_match.url_name == 'track' %}active{% endif %}" href="{% url 'admissions:track' %}">Track Status</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" href="#how-it-works">About</a>

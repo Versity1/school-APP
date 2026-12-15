@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Admission Offer Letter — {{ applicant.application_number }}{% endblock %}
+{% block body_class %}sh-letter-body{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+  <!-- Print toolbar (hidden when printing) -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 d-print-none">
+    <a href="javascript:history.back()" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold">
+      <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+    <div class="d-flex gap-2">
+      <button type="button" onclick="window.print()" class="btn btn-primary rounded-pill px-4 fw-semibold">
+        <i class="bi bi-printer-fill me-1"></i>Print / Save as PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Official Offer Letter Sheet -->
+  <article class="sh-letter-sheet bg-white mx-auto p-4 p-md-5 rounded-4 shadow">
+    <!-- School Letterhead -->
+    <header class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-4 mb-4 border-bottom border-2">
+      <div class="d-flex align-items-center gap-3">
+        <span class="sh-brand-mark" style="width: 52px; height: 52px; font-size: 1.5rem;">
+          <i class="bi bi-mortarboard-fill"></i>
+        </span>
+        <div>
+          <h1 class="h4 fw-extrabold mb-0" style="color: var(--sh-ink);">{{ SCHOOL_NAME }}</h1>
+          <div class="small text-muted">{{ SCHOOL_TAGLINE }}</div>
+        </div>
+      </div>
+      <div class="text-md-end small text-muted">
+        <div>{{ SCHOOL_CONTACT.address }}</div>
+        <div>{{ SCHOOL_CONTACT.email }} &middot; {{ SCHOOL_CONTACT.phone }}</div>
+      </div>
+    </header>
+
+    <!-- Meta Row -->
+    <div class="row g-3 mb-4 small">
+      <div class="col-sm-6">
+        <div class="text-muted">Date Issued</div>
+        <div class="fw-semibold">{{ applicant.decision_at|default:applicant.updated_at|date:"F j, Y" }}</div>
+      </div>
+      <div class="col-sm-6 text-sm-end">
+        <div class="text-muted">Application Ref / Student ID</div>
+        <div class="fw-bold font-monospace">
+          {{ applicant.application_number }} &middot; <span class="text-primary">{{ applicant.student_id }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recipient -->
+    <div class="mb-4">
+      <div class="fw-bold">{{ applicant.guardian_full_name }}</div>
+      <div class="text-muted small">{{ applicant.guardian_address|default:applicant.home_address }}</div>
+      <div class="text-muted small">{{ applicant.guardian_email }} &middot; {{ applicant.guardian_phone }}</div>
+    </div>
+
+    <h2 class="h5 fw-extrabold text-uppercase mb-3" style="color: var(--sh-ink); letter-spacing: 0.03em;">
+      Provisional Offer of Admission &mdash; {{ applicant.session.name }} Academic Session
+    </h2>
+
+    <p>Dear {{ applicant.guardian_full_name }},</p>
+
+    <p>
+      We are delighted to inform you that <strong>{{ applicant.full_name }}</strong> has been offered admission into
+      <strong>{{ SCHOOL_NAME }}</strong> for the <strong>{{ applicant.session.name }}</strong> academic session,
+      following a successful review of the application and assessment records.
+    </p>
+
+    <!-- Summary Table -->
+    <div class="table-responsive my-4">
+      <table class="table table-bordered small mb-0">
+        <tbody>
+          <tr>
+            <th class="bg-light w-35">Student Full Name</th>
+            <td class="fw-semibold">{{ applicant.full_name }}</td>
+          </tr>
+          <tr>
+            <th class="bg-light">Student ID</th>
+            <td class="fw-bold font-monospace text-primary">{{ applicant.student_id }}</td>
+          </tr>
+          <tr>
+            <th class="bg-light">Application Reference</th>
+            <td class="font-monospace">{{ applicant.application_number }}</td>
+          </tr>
+          <tr>
+            <th class="bg-light">Admitted Grade &amp; Class</th>
+            <td class="fw-semibold">{{ applicant.assigned_stream|default:applicant.grade_level.name }}</td>
+          </tr>
+          <tr>
+            <th class="bg-light">Academic Session</th>
+            <td>{{ applicant.session.name }} ({{ applicant.session.start_date|date:"M j, Y" }} – {{ applicant.session.end_date|date:"M j, Y" }})</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="small">
+      <strong>Acceptance &amp; Onboarding:</strong> Please present a printed or digital copy of this letter along with original copies of the student's birth certificate and previous academic transcript at the Admissions Office prior to resumption.
+    </p>
+
+    <p class="mb-5">
+      We warmly welcome {{ applicant.first_name }} to the {{ SCHOOL_NAME }} community and look forward to a rewarding academic journey together.
+    </p>
+
+    <!-- Signature Block -->
+    <div class="row g-4 pt-3">
+      <div class="col-6">
+        <div class="border-top pt-2" style="max-width: 220px;">
+          <div class="fw-bold small">Director of Admissions</div>
+          <div class="text-muted" style="font-size: 0.78rem;">{{ SCHOOL_NAME }}</div>
+        </div>
+      </div>
+      <div class="col-6 text-end">
+        <div class="border-top pt-2 ms-auto" style="max-width: 220px;">
+          <div class="fw-bold small">Parent / Guardian Signature</div>
+          <div class="text-muted" style="font-size: 0.78rem;">Date: ___________________</div>
+        </div>
+      </div>
+    </div>
+  </article>
+</div>
+{% endblock %}

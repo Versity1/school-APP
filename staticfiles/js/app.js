@@ -147,6 +147,18 @@
     observer.observe(container, { childList: true });
   });
 
+  // Reset the applicant review drawer to a Bootstrap skeleton placeholder before each HTMX load.
+  document.addEventListener('click', (event) => {
+    const trigger = event.target.closest('[data-sh-open-drawer]');
+    if (!trigger) return;
+    const body = document.getElementById('applicant-drawer-body');
+    const tpl = document.getElementById('drawer-skeleton-tpl');
+    if (body && tpl) {
+      body.innerHTML = '';
+      body.appendChild(tpl.content.cloneNode(true));
+    }
+  });
+
   window.SH = {
     progress,
     toast,

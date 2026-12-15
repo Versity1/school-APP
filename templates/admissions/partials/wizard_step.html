@@ -1,0 +1,412 @@
+<!-- Stepper Header -->
+<div class="sh-card p-3 p-md-4 mb-4">
+  <div class="sh-stepper">
+    {% for num, label, icon in steps %}
+      <div class="sh-stepper-item {% if step == num %}active{% elif step > num %}done{% endif %}">
+        <div class="sh-stepper-circle">
+          {% if step > num %}
+            <i class="bi bi-check-lg"></i>
+          {% else %}
+            <i class="bi {{ icon }}"></i>
+          {% endif %}
+        </div>
+        <div class="sh-stepper-meta">
+          <div class="sh-stepper-num">Step {{ num }}</div>
+          <div class="sh-stepper-label">{{ label }}</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Step Body -->
+<div class="sh-card overflow-hidden">
+  {% if step == 1 %}
+    <div class="sh-card-header d-flex align-items-center justify-content-between">
+      <div>
+        <h2 class="h6 fw-bold mb-0">Step 1: Student Information</h2>
+        <small class="text-muted">Personal details of the prospective student</small>
+      </div>
+      <span class="badge sh-badge sh-badge-review">1 of 4</span>
+    </div>
+    <form class="p-4"
+          method="post"
+          action="{% url 'admissions:apply' %}"
+          hx-post="{% url 'admissions:apply' %}"
+          hx-target="#wizard-container"
+          hx-swap="innerHTML"
+          hx-disable="#wizard-next-btn"
+          novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="current_step" value="1">
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger small">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="{{ form.grade_level.id_for_label }}" class="form-label fw-semibold small">{{ form.grade_level.label }} <span class="text-danger">*</span></label>
+          {{ form.grade_level }}
+          {% for err in form.grade_level.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.gender.id_for_label }}" class="form-label fw-semibold small">{{ form.gender.label }} <span class="text-danger">*</span></label>
+          {{ form.gender }}
+          {% for err in form.gender.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+
+        <div class="col-md-4">
+          <label for="{{ form.first_name.id_for_label }}" class="form-label fw-semibold small">{{ form.first_name.label }} <span class="text-danger">*</span></label>
+          {{ form.first_name }}
+          {% for err in form.first_name.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.middle_name.id_for_label }}" class="form-label fw-semibold small">{{ form.middle_name.label }}</label>
+          {{ form.middle_name }}
+          {% for err in form.middle_name.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.last_name.id_for_label }}" class="form-label fw-semibold small">{{ form.last_name.label }} <span class="text-danger">*</span></label>
+          {{ form.last_name }}
+          {% for err in form.last_name.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+
+        <div class="col-md-6">
+          <label for="{{ form.date_of_birth.id_for_label }}" class="form-label fw-semibold small">{{ form.date_of_birth.label }} <span class="text-danger">*</span></label>
+          {{ form.date_of_birth }}
+          {% for err in form.date_of_birth.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.nationality.id_for_label }}" class="form-label fw-semibold small">{{ form.nationality.label }}</label>
+          {{ form.nationality }}
+          {% for err in form.nationality.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+
+        <div class="col-12">
+          <label for="{{ form.home_address.id_for_label }}" class="form-label fw-semibold small">{{ form.home_address.label }} <span class="text-danger">*</span></label>
+          {{ form.home_address }}
+          {% for err in form.home_address.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+
+        <div class="col-12">
+          <label for="{{ form.medical_notes.id_for_label }}" class="form-label fw-semibold small">{{ form.medical_notes.label }}</label>
+          {{ form.medical_notes }}
+          {% for err in form.medical_notes.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center pt-4 mt-4 border-top">
+        <a href="{% url 'admissions:apply' %}?reset=1" class="btn btn-link text-muted text-decoration-none small px-0">
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Clear form
+        </a>
+        <button id="wizard-next-btn" type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+          Continue to Guardian Info <i class="bi bi-arrow-right ms-1"></i> {% include "partials/btn_spinner.html" %}
+        </button>
+      </div>
+    </form>
+
+  {% elif step == 2 %}
+    <div class="sh-card-header d-flex align-items-center justify-content-between">
+      <div>
+        <h2 class="h6 fw-bold mb-0">Step 2: Parent / Guardian Information</h2>
+        <small class="text-muted">Primary contact for admission updates and interview scheduling</small>
+      </div>
+      <span class="badge sh-badge sh-badge-review">2 of 4</span>
+    </div>
+    <form class="p-4"
+          method="post"
+          action="{% url 'admissions:apply' %}"
+          hx-post="{% url 'admissions:apply' %}"
+          hx-target="#wizard-container"
+          hx-swap="innerHTML"
+          hx-disable="#wizard-next-btn"
+          novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="current_step" value="2">
+
+      <div class="row g-3">
+        <div class="col-md-7">
+          <label for="{{ form.guardian_full_name.id_for_label }}" class="form-label fw-semibold small">{{ form.guardian_full_name.label }} <span class="text-danger">*</span></label>
+          {{ form.guardian_full_name }}
+          {% for err in form.guardian_full_name.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-md-5">
+          <label for="{{ form.guardian_relationship.id_for_label }}" class="form-label fw-semibold small">{{ form.guardian_relationship.label }} <span class="text-danger">*</span></label>
+          {{ form.guardian_relationship }}
+          {% for err in form.guardian_relationship.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+
+        <div class="col-md-6">
+          <label for="{{ form.guardian_phone.id_for_label }}" class="form-label fw-semibold small">{{ form.guardian_phone.label }} <span class="text-danger">*</span></label>
+          {{ form.guardian_phone }}
+          {% for err in form.guardian_phone.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.guardian_email.id_for_label }}" class="form-label fw-semibold small">{{ form.guardian_email.label }} <span class="text-danger">*</span></label>
+          {{ form.guardian_email }}
+          {% for err in form.guardian_email.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+
+        <div class="col-md-6">
+          <label for="{{ form.guardian_occupation.id_for_label }}" class="form-label fw-semibold small">{{ form.guardian_occupation.label }}</label>
+          {{ form.guardian_occupation }}
+          {% for err in form.guardian_occupation.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-12">
+          <label for="{{ form.guardian_address.id_for_label }}" class="form-label fw-semibold small">{{ form.guardian_address.label }}</label>
+          {{ form.guardian_address }}
+          {% for err in form.guardian_address.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center pt-4 mt-4 border-top">
+        <button id="wizard-back-btn"
+                type="button"
+                class="btn btn-light border rounded-pill px-4 fw-semibold"
+                hx-get="{% url 'admissions:apply' %}?step=1"
+                hx-target="#wizard-container"
+                hx-swap="innerHTML"
+                hx-disable="#wizard-back-btn">
+          <i class="bi bi-arrow-left me-1"></i>Back {% include "partials/btn_spinner.html" %}
+        </button>
+        <button id="wizard-next-btn" type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+          Continue to Academic &amp; Docs <i class="bi bi-arrow-right ms-1"></i> {% include "partials/btn_spinner.html" %}
+        </button>
+      </div>
+    </form>
+
+  {% elif step == 3 %}
+    <div class="sh-card-header d-flex align-items-center justify-content-between">
+      <div>
+        <h2 class="h6 fw-bold mb-0">Step 3: Academic Background &amp; Documents</h2>
+        <small class="text-muted">Previous school details and supporting document uploads</small>
+      </div>
+      <span class="badge sh-badge sh-badge-review">3 of 4</span>
+    </div>
+    <form class="p-4"
+          method="post"
+          enctype="multipart/form-data"
+          action="{% url 'admissions:apply' %}"
+          hx-post="{% url 'admissions:apply' %}"
+          hx-encoding="multipart/form-data"
+          hx-target="#wizard-container"
+          hx-swap="innerHTML"
+          hx-disable="#wizard-next-btn"
+          novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="current_step" value="3">
+
+      <div class="row g-3">
+        <div class="col-md-7">
+          <label for="{{ form.previous_school_name.id_for_label }}" class="form-label fw-semibold small">{{ form.previous_school_name.label }}</label>
+          {{ form.previous_school_name }}
+          {% for err in form.previous_school_name.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="col-md-5">
+          <label for="{{ form.previous_school_last_class.id_for_label }}" class="form-label fw-semibold small">{{ form.previous_school_last_class.label }}</label>
+          {{ form.previous_school_last_class }}
+          {% for err in form.previous_school_last_class.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+        </div>
+
+        <div class="col-12 pt-2">
+          <div class="small fw-bold text-uppercase text-muted mb-2">Supporting Documents</div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="sh-upload-box p-3 rounded-3 h-100">
+            <label for="{{ form.passport_photo.id_for_label }}" class="form-label fw-semibold small mb-1">
+              <i class="bi bi-person-bounding-box text-primary me-1"></i>{{ form.passport_photo.label }}
+            </label>
+            {{ form.passport_photo }}
+            <div class="form-text">{{ form.passport_photo.help_text }}</div>
+            {% if state.files.passport_photo %}
+              <div class="badge sh-badge sh-badge-approved mt-2 text-truncate mw-100">
+                <i class="bi bi-check-circle-fill"></i> {{ state.files.passport_photo.name }}
+              </div>
+            {% endif %}
+            {% for err in form.passport_photo.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="sh-upload-box p-3 rounded-3 h-100">
+            <label for="{{ form.birth_certificate.id_for_label }}" class="form-label fw-semibold small mb-1">
+              <i class="bi bi-file-earmark-medical text-primary me-1"></i>{{ form.birth_certificate.label }}
+            </label>
+            {{ form.birth_certificate }}
+            <div class="form-text">{{ form.birth_certificate.help_text }}</div>
+            {% if state.files.birth_certificate %}
+              <div class="badge sh-badge sh-badge-approved mt-2 text-truncate mw-100">
+                <i class="bi bi-check-circle-fill"></i> {{ state.files.birth_certificate.name }}
+              </div>
+            {% endif %}
+            {% for err in form.birth_certificate.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="sh-upload-box p-3 rounded-3 h-100">
+            <label for="{{ form.transcript.id_for_label }}" class="form-label fw-semibold small mb-1">
+              <i class="bi bi-file-earmark-text text-primary me-1"></i>{{ form.transcript.label }}
+            </label>
+            {{ form.transcript }}
+            <div class="form-text">{{ form.transcript.help_text }}</div>
+            {% if state.files.transcript %}
+              <div class="badge sh-badge sh-badge-approved mt-2 text-truncate mw-100">
+                <i class="bi bi-check-circle-fill"></i> {{ state.files.transcript.name }}
+              </div>
+            {% endif %}
+            {% for err in form.transcript.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center pt-4 mt-4 border-top">
+        <button id="wizard-back-btn"
+                type="button"
+                class="btn btn-light border rounded-pill px-4 fw-semibold"
+                hx-get="{% url 'admissions:apply' %}?step=2"
+                hx-target="#wizard-container"
+                hx-swap="innerHTML"
+                hx-disable="#wizard-back-btn">
+          <i class="bi bi-arrow-left me-1"></i>Back {% include "partials/btn_spinner.html" %}
+        </button>
+        <button id="wizard-next-btn" type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+          Review Application <i class="bi bi-arrow-right ms-1"></i> {% include "partials/btn_spinner.html" %}
+        </button>
+      </div>
+    </form>
+
+  {% elif step == 4 %}
+    <div class="sh-card-header d-flex align-items-center justify-content-between">
+      <div>
+        <h2 class="h6 fw-bold mb-0">Step 4: Review &amp; Submit</h2>
+        <small class="text-muted">Verify all details carefully before submitting your application</small>
+      </div>
+      <span class="badge sh-badge sh-badge-approved">Final Step</span>
+    </div>
+    <div class="p-4">
+      <div class="row g-4">
+        <!-- Student Summary -->
+        <div class="col-md-6">
+          <div class="p-3 rounded-3 bg-light border h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold small text-uppercase text-muted">Student Details</span>
+              <button type="button"
+                      class="btn btn-link btn-sm p-0 text-decoration-none"
+                      hx-get="{% url 'admissions:apply' %}?step=1"
+                      hx-target="#wizard-container"
+                      hx-swap="innerHTML">Edit</button>
+            </div>
+            <dl class="row small mb-0">
+              <dt class="col-5 text-muted">Full Name</dt>
+              <dd class="col-7 fw-semibold">{{ state.step1.first_name }} {{ state.step1.middle_name }} {{ state.step1.last_name }}</dd>
+              <dt class="col-5 text-muted">Target Grade</dt>
+              <dd class="col-7 fw-semibold">{{ review_grade.name }}</dd>
+              <dt class="col-5 text-muted">Date of Birth</dt>
+              <dd class="col-7">{{ state.step1.date_of_birth }}</dd>
+              <dt class="col-5 text-muted">Gender</dt>
+              <dd class="col-7">{{ gender_label }}</dd>
+              <dt class="col-5 text-muted">Address</dt>
+              <dd class="col-7 mb-0">{{ state.step1.home_address }}</dd>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Guardian Summary -->
+        <div class="col-md-6">
+          <div class="p-3 rounded-3 bg-light border h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold small text-uppercase text-muted">Guardian Details</span>
+              <button type="button"
+                      class="btn btn-link btn-sm p-0 text-decoration-none"
+                      hx-get="{% url 'admissions:apply' %}?step=2"
+                      hx-target="#wizard-container"
+                      hx-swap="innerHTML">Edit</button>
+            </div>
+            <dl class="row small mb-0">
+              <dt class="col-5 text-muted">Full Name</dt>
+              <dd class="col-7 fw-semibold">{{ state.step2.guardian_full_name }}</dd>
+              <dt class="col-5 text-muted">Relationship</dt>
+              <dd class="col-7">{{ relationship_label }}</dd>
+              <dt class="col-5 text-muted">Phone</dt>
+              <dd class="col-7">{{ state.step2.guardian_phone }}</dd>
+              <dt class="col-5 text-muted">Email</dt>
+              <dd class="col-7">{{ state.step2.guardian_email }}</dd>
+              {% if state.step2.guardian_occupation %}
+                <dt class="col-5 text-muted">Occupation</dt>
+                <dd class="col-7 mb-0">{{ state.step2.guardian_occupation }}</dd>
+              {% endif %}
+            </dl>
+          </div>
+        </div>
+
+        <!-- Academic & Documents Summary -->
+        <div class="col-12">
+          <div class="p-3 rounded-3 bg-light border">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold small text-uppercase text-muted">Academic Background &amp; Uploaded Files</span>
+              <button type="button"
+                      class="btn btn-link btn-sm p-0 text-decoration-none"
+                      hx-get="{% url 'admissions:apply' %}?step=3"
+                      hx-target="#wizard-container"
+                      hx-swap="innerHTML">Edit</button>
+            </div>
+            <div class="row g-2 small">
+              <div class="col-md-6">
+                <span class="text-muted">Previous School:</span>
+                <span class="fw-semibold">{{ state.step3.previous_school_name|default:"Not provided" }}</span>
+                {% if state.step3.previous_school_last_class %}
+                  <span class="text-muted">({{ state.step3.previous_school_last_class }})</span>
+                {% endif %}
+              </div>
+              <div class="col-md-6 d-flex flex-wrap gap-2">
+                {% if state.files.passport_photo %}
+                  <span class="sh-badge sh-badge-approved"><i class="bi bi-check-lg"></i> Passport</span>
+                {% else %}
+                  <span class="sh-badge sh-badge-waitlisted">No Passport</span>
+                {% endif %}
+                {% if state.files.birth_certificate %}
+                  <span class="sh-badge sh-badge-approved"><i class="bi bi-check-lg"></i> Birth Cert</span>
+                {% else %}
+                  <span class="sh-badge sh-badge-waitlisted">No Birth Cert</span>
+                {% endif %}
+                {% if state.files.transcript %}
+                  <span class="sh-badge sh-badge-approved"><i class="bi bi-check-lg"></i> Transcript</span>
+                {% else %}
+                  <span class="sh-badge sh-badge-waitlisted">No Transcript</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-4 mt-4 border-top"
+            method="post"
+            action="{% url 'admissions:apply' %}"
+            hx-post="{% url 'admissions:apply' %}"
+            hx-target="#wizard-container"
+            hx-swap="innerHTML"
+            hx-disable="#wizard-submit-btn">
+        {% csrf_token %}
+        <input type="hidden" name="current_step" value="4">
+
+        <button id="wizard-back-btn"
+                type="button"
+                class="btn btn-light border rounded-pill px-4 fw-semibold"
+                hx-get="{% url 'admissions:apply' %}?step=3"
+                hx-target="#wizard-container"
+                hx-swap="innerHTML"
+                hx-disable="#wizard-back-btn">
+          <i class="bi bi-arrow-left me-1"></i>Back {% include "partials/btn_spinner.html" %}
+        </button>
+
+        <button id="wizard-submit-btn" type="submit" class="btn btn-accent btn-lg rounded-pill px-5 fw-bold">
+          <i class="bi bi-send-check-fill me-1"></i>Submit Application {% include "partials/btn_spinner.html" %}
+        </button>
+      </form>
+    </div>
+  {% endif %}
+</div>

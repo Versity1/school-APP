@@ -1,0 +1,293 @@
+{% load ui %}
+<div class="offcanvas-header border-bottom">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    {% if applicant.passport_photo %}
+      <img src="{{ applicant.passport_photo.url }}"
+           alt="{{ applicant.full_name }}"
+           class="rounded-circle object-fit-cover flex-shrink-0 border"
+           style="width: 48px; height: 48px;">
+    {% else %}
+      <span class="sh-avatar sh-avatar-soft">{{ applicant.full_name|initials }}</span>
+    {% endif %}
+    <div class="min-w-0">
+      <h5 class="offcanvas-title fw-bold text-truncate mb-0" id="applicantDrawerLabel">
+        {{ applicant.full_name }}
+      </h5>
+      <div class="small text-muted font-monospace">
+        {{ applicant.application_number }}
+        {% if applicant.student_id %}
+          &middot; <span class="text-success fw-semibold">{{ applicant.student_id }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+</div>
+
+<div class="offcanvas-body d-flex flex-column gap-4">
+  <!-- Status Banner -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 rounded-3 bg-light border">
+    <div>
+      <div class="small text-muted">Current Status</div>
+      <span class="sh-badge sh-badge-{{ applicant.status_badge }} mt-1">
+        {{ applicant.get_status_display }}
+      </span>
+      {% if applicant.is_enrolled %}
+        <span class="badge bg-success-subtle text-success rounded-pill ms-1">
+          <i class="bi bi-mortarboard-fill me-1"></i>Enrolled {{ applicant.enrolled_at|date:"M j, Y" }}
+        </span>
+      {% endif %}
+    </div>
+    <div class="text-end small">
+      <div class="fw-semibold">{{ applicant.grade_level.name }}</div>
+      <div class="text-muted">{{ applicant.session.name }} &middot; {{ applicant.get_source_display }}</div>
+    </div>
+  </div>
+
+  {% if error_message %}
+    <div class="alert alert-danger small mb-0">
+      <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ error_message }}
+    </div>
+  {% endif %}
+
+  <!-- Approved Actions (Unit 6: Offer Letter + Enroll Hook) -->
+  {% if applicant.status == 'approved' %}
+    <div class="p-3 rounded-3 border border-success border-opacity-25 bg-success bg-opacity-10">
+      <div class="fw-bold small text-success mb-2">
+        <i class="bi bi-patch-check-fill me-1"></i>Admission Approved &mdash; Next Steps
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'admissions:letter' applicant.public_id %}"
+           target="_blank"
+           class="btn btn-sm btn-success rounded-pill px-3 fw-semibold">
+          <i class="bi bi-printer-fill me-1"></i>Admission Offer Letter
+        </a>
+
+        {% if not applicant.is_enrolled %}
+          <button id="drawer-enroll-btn"
+                  type="button"
+                  class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold"
+                  hx-post="{% url 'admissions:applicant_enroll' applicant.public_id %}"
+                  hx-target="#applicant-drawer-body"
+                  hx-swap="innerHTML"
+                  hx-disable="#drawer-enroll-btn">
+            <i class="bi bi-mortarboard-fill me-1"></i>Enroll as Active Student {% include "partials/btn_spinner.html" %}
+          </button>
+        {% else %}
+          <span class="btn btn-sm btn-outline-success rounded-pill px-3 disabled">
+            <i class="bi bi-check2-all me-1"></i>Handed over to Students
+          </span>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Real-Time Status Workflow Controls (Unit 5) -->
+  {% if allowed_statuses %}
+    <form id="drawer-workflow-form" class="p-3 rounded-3 border bg-white">
+      {% csrf_token %}
+      <div class="fw-bold small text-uppercase text-muted mb-3">Review &amp; Decision</div>
+
+      <div class="mb-3">
+        <label for="drawer-note" class="form-label small fw-semibold mb-1">Review Note</label>
+        <textarea id="drawer-note"
+                  name="note"
+                  rows="2"
+                  class="form-control form-control-sm"
+                  placeholder="Optional officer remarks for the audit log..."></textarea>
+      </div>
+
+      {% if can_approve and streams %}
+        <div class="mb-3">
+          <label for="drawer-stream" class="form-label small fw-semibold mb-1">Assign Class Stream (on approval)</label>
+          <select id="drawer-stream" name="stream" class="form-select form-select-sm">
+            <option value="">Assign later</option>
+            {% for s in streams %}
+              <option value="{{ s.pk }}" {% if applicant.assigned_stream_id == s.pk %}selected{% endif %}>
+                {{ s.name }} (capacity {{ s.capacity }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endif %}
+
+      {% if can_schedule_interview %}
+        <div class="mb-3">
+          <label for="drawer-interview" class="form-label small fw-semibold mb-1">Interview Date &amp; Time</label>
+          <div class="input-group input-group-sm">
+            <input id="drawer-interview"
+                   type="datetime-local"
+                   name="interview_at"
+                   value="{% if applicant.interview_at %}{{ applicant.interview_at|date:'Y-m-d\TH:i' }}{% endif %}"
+                   class="form-control">
+            <button id="btn-schedule-interview"
+                    type="button"
+                    class="btn btn-outline-primary fw-semibold"
+                    hx-post="{% url 'admissions:applicant_transition' applicant.public_id %}"
+                    hx-target="#applicant-drawer-body"
+                    hx-swap="innerHTML"
+                    hx-include="#drawer-workflow-form"
+                    hx-vals='{"target_status": "interview_scheduled"}'
+                    hx-disable="#btn-schedule-interview">
+              Schedule {% include "partials/btn_spinner.html" %}
+            </button>
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="d-flex flex-wrap gap-2 pt-1">
+        {% if can_mark_review %}
+          <button id="btn-mark-review"
+                  type="button"
+                  class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold"
+                  hx-post="{% url 'admissions:applicant_transition' applicant.public_id %}"
+                  hx-target="#applicant-drawer-body"
+                  hx-swap="innerHTML"
+                  hx-include="#drawer-workflow-form"
+                  hx-vals='{"target_status": "under_review"}'
+                  hx-disable="#btn-mark-review">
+            <i class="bi bi-eye me-1"></i>Mark Under Review {% include "partials/btn_spinner.html" %}
+          </button>
+        {% endif %}
+
+        {% if can_approve %}
+          <button id="btn-approve"
+                  type="button"
+                  class="btn btn-sm btn-success rounded-pill px-3 fw-semibold"
+                  hx-post="{% url 'admissions:applicant_transition' applicant.public_id %}"
+                  hx-target="#applicant-drawer-body"
+                  hx-swap="innerHTML"
+                  hx-include="#drawer-workflow-form"
+                  hx-vals='{"target_status": "approved"}'
+                  hx-disable="#btn-approve">
+            <i class="bi bi-check-circle-fill me-1"></i>Approve {% include "partials/btn_spinner.html" %}
+          </button>
+        {% endif %}
+
+        {% if can_waitlist %}
+          <button id="btn-waitlist"
+                  type="button"
+                  class="btn btn-sm btn-warning rounded-pill px-3 fw-semibold"
+                  hx-post="{% url 'admissions:applicant_transition' applicant.public_id %}"
+                  hx-target="#applicant-drawer-body"
+                  hx-swap="innerHTML"
+                  hx-include="#drawer-workflow-form"
+                  hx-vals='{"target_status": "waitlisted"}'
+                  hx-disable="#btn-waitlist">
+            <i class="bi bi-clock-history me-1"></i>Waitlist {% include "partials/btn_spinner.html" %}
+          </button>
+        {% endif %}
+
+        {% if can_reject %}
+          <button id="btn-reject"
+                  type="button"
+                  class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold"
+                  hx-post="{% url 'admissions:applicant_transition' applicant.public_id %}"
+                  hx-target="#applicant-drawer-body"
+                  hx-swap="innerHTML"
+                  hx-include="#drawer-workflow-form"
+                  hx-vals='{"target_status": "rejected"}'
+                  hx-disable="#btn-reject">
+            <i class="bi bi-x-circle me-1"></i>Reject {% include "partials/btn_spinner.html" %}
+          </button>
+        {% endif %}
+      </div>
+    </form>
+  {% endif %}
+
+  <!-- Applicant Profile Details -->
+  <div>
+    <div class="fw-bold small text-uppercase text-muted mb-2">Student Information</div>
+    <dl class="row small mb-0">
+      <dt class="col-5 text-muted">Date of Birth</dt>
+      <dd class="col-7">{{ applicant.date_of_birth|date:"M j, Y" }} ({{ applicant.age }} yrs)</dd>
+      <dt class="col-5 text-muted">Gender</dt>
+      <dd class="col-7">{{ applicant.get_gender_display }}</dd>
+      <dt class="col-5 text-muted">Nationality</dt>
+      <dd class="col-7">{{ applicant.nationality|default:"—" }}</dd>
+      <dt class="col-5 text-muted">Address</dt>
+      <dd class="col-7">{{ applicant.home_address }}</dd>
+      {% if applicant.previous_school_name %}
+        <dt class="col-5 text-muted">Previous School</dt>
+        <dd class="col-7">
+          {{ applicant.previous_school_name }}
+          {% if applicant.previous_school_last_class %}({{ applicant.previous_school_last_class }}){% endif %}
+        </dd>
+      {% endif %}
+      {% if applicant.medical_notes %}
+        <dt class="col-5 text-muted">Medical Notes</dt>
+        <dd class="col-7 text-danger">{{ applicant.medical_notes }}</dd>
+      {% endif %}
+    </dl>
+  </div>
+
+  <!-- Guardian Info -->
+  <div>
+    <div class="fw-bold small text-uppercase text-muted mb-2">Guardian Contact</div>
+    <dl class="row small mb-0">
+      <dt class="col-5 text-muted">Name</dt>
+      <dd class="col-7 fw-semibold">{{ applicant.guardian_full_name }} ({{ applicant.get_guardian_relationship_display }})</dd>
+      <dt class="col-5 text-muted">Phone</dt>
+      <dd class="col-7"><a href="tel:{{ applicant.guardian_phone }}" class="text-decoration-none">{{ applicant.guardian_phone }}</a></dd>
+      <dt class="col-5 text-muted">Email</dt>
+      <dd class="col-7"><a href="mailto:{{ applicant.guardian_email }}" class="text-decoration-none">{{ applicant.guardian_email }}</a></dd>
+      {% if applicant.guardian_occupation %}
+        <dt class="col-5 text-muted">Occupation</dt>
+        <dd class="col-7">{{ applicant.guardian_occupation }}</dd>
+      {% endif %}
+    </dl>
+  </div>
+
+  <!-- Uploaded Documents -->
+  <div>
+    <div class="fw-bold small text-uppercase text-muted mb-2">Uploaded Documents</div>
+    <div class="d-flex flex-column gap-2">
+      <div class="d-flex align-items-center justify-content-between p-2 rounded-3 border small">
+        <span><i class="bi bi-person-bounding-box text-primary me-2"></i>Passport Photo</span>
+        {% if applicant.passport_photo %}
+          <a href="{{ applicant.passport_photo.url }}" target="_blank" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0">View</a>
+        {% else %}
+          <span class="text-muted">Not uploaded</span>
+        {% endif %}
+      </div>
+      <div class="d-flex align-items-center justify-content-between p-2 rounded-3 border small">
+        <span><i class="bi bi-file-earmark-medical text-primary me-2"></i>Birth Certificate</span>
+        {% if applicant.birth_certificate %}
+          <a href="{{ applicant.birth_certificate.url }}" target="_blank" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0">View</a>
+        {% else %}
+          <span class="text-muted">Not uploaded</span>
+        {% endif %}
+      </div>
+      <div class="d-flex align-items-center justify-content-between p-2 rounded-3 border small">
+        <span><i class="bi bi-file-earmark-text text-primary me-2"></i>Transcript</span>
+        {% if applicant.transcript %}
+          <a href="{{ applicant.transcript.url }}" target="_blank" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0">View</a>
+        {% else %}
+          <span class="text-muted">Not uploaded</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Audit Trail -->
+  <div>
+    <div class="fw-bold small text-uppercase text-muted mb-3">Status History</div>
+    <div class="sh-timeline">
+      {% for log in status_logs %}
+        <div class="sh-timeline-item">
+          <span class="sh-timeline-dot"></span>
+          <div class="d-flex flex-wrap justify-content-between gap-1">
+            <span class="fw-semibold small">{{ log.get_to_status_display }}</span>
+            <span class="text-muted" style="font-size: 0.72rem;">{{ log.created_at|date:"M j, Y · H:i" }}</span>
+          </div>
+          {% if log.note %}
+            <div class="text-muted small">{{ log.note }}</div>
+          {% endif %}
+          {% if log.changed_by %}
+            <div class="text-muted" style="font-size: 0.72rem;">by {{ log.changed_by.get_full_name|default:log.changed_by.username }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
